@@ -1,0 +1,11 @@
+{
+  "name": "portal-traumatologia",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototipo académico para confirmar o cancelar horas de traumatología",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4",
+    "nodemailer": "^6.9.14"
+  }
+}

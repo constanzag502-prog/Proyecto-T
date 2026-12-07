@@ -1,0 +1,430 @@
+/* =========================================================
+   ESTILOS · Portal Traumatología
+   Pensado para adultos mayores: letra grande, alto contraste,
+   botones grandes y una sola tarea por pantalla.
+   ========================================================= */
+
+:root {
+  --tamano-base: 20px;          /* los botones A / A+ / A++ cambian este valor */
+  --fondo: #ffffff;
+  --texto: #0d1826;
+  --texto-suave: #3f4f63;
+  --azul: #0a4a8f;
+  --azul-oscuro: #0a3f7d;
+  --azul-claro: #e8f0fa;
+  --verde: #0b6b3a;
+  --verde-claro: #e3f3ea;
+  --rojo: #b3261e;
+  --rojo-claro: #fdecea;
+  --borde: #b9c7d8;
+  --radio: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Atkinson Hyperlegible", Arial, sans-serif;
+  font-size: var(--tamano-base);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 4px solid #f2a900;
+  outline-offset: 3px;
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  background: var(--azul-oscuro);
+  color: #ffffff;
+}
+
+.encabezado__contenido {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.marca {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.marca__cruz {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.marca__nombre {
+  margin: 0;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.marca__area {
+  margin: 0;
+  font-size: 16px;
+  color: #d4e3f6;
+}
+
+.tamano {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 16px;
+}
+
+.tamano__boton {
+  min-width: 50px;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.tamano__boton--mas {
+  font-size: 19px;
+}
+
+.tamano__boton--maxima {
+  font-size: 22px;
+}
+
+.tamano__boton[aria-pressed="true"] {
+  background: #ffffff;
+  color: var(--azul-oscuro);
+}
+
+/* ---------- Contenido ---------- */
+.contenido {
+  flex: 1;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+}
+
+h1 {
+  font-size: 1.6em;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+.texto-suave {
+  color: var(--texto-suave);
+}
+
+/* Indicador "Paso 1 de 3" */
+.pasos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.pasos__barra {
+  flex: 1;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--borde);
+}
+
+.pasos__barra--activa {
+  background: var(--azul);
+}
+
+/* ---------- Formularios ---------- */
+.etiqueta {
+  display: block;
+  font-weight: 700;
+  margin: 0.6em 0 0.2em;
+}
+
+.ayuda {
+  display: block;
+  font-size: 0.85em;
+  color: var(--texto-suave);
+  margin-bottom: 0.4em;
+}
+
+.campo {
+  width: 100%;
+  min-height: 2.8em;
+  padding: 0.4em 0.7em;
+  border: 2px solid var(--texto-suave);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--texto);
+  font-size: 1.1em;
+}
+
+.campo:focus {
+  border-color: var(--azul);
+}
+
+.fecha {
+  display: grid;
+  grid-template-columns: 4.5em 1fr 6em;
+  gap: 10px;
+}
+
+.fecha label {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* ---------- Botones grandes ---------- */
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.2em;
+  margin-top: 0.8em;
+  padding: 0.4em 1em;
+  border-radius: var(--radio);
+  border: 3px solid transparent;
+  font-weight: 700;
+  font-size: 1.05em;
+  text-align: center;
+}
+
+.boton--principal {
+  background: var(--azul);
+  color: #ffffff;
+}
+
+.boton--confirmar {
+  background: var(--verde);
+  color: #ffffff;
+}
+
+.boton--cancelar {
+  background: var(--rojo);
+  color: #ffffff;
+}
+
+.boton--secundario {
+  background: #ffffff;
+  color: var(--azul);
+  border-color: var(--azul);
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.enlace {
+  background: none;
+  border: 0;
+  padding: 0.3em 0;
+  color: var(--azul);
+  font-weight: 700;
+  text-decoration: underline;
+  min-height: 2.4em;
+}
+
+/* ---------- Mensajes ---------- */
+.mensaje {
+  border-radius: 12px;
+  padding: 0.7em 0.9em;
+  margin-top: 1em;
+  font-weight: 700;
+}
+
+.mensaje--error {
+  background: var(--rojo-claro);
+  color: var(--rojo);
+  border: 2px solid var(--rojo);
+}
+
+.mensaje--info {
+  background: var(--azul-claro);
+  color: var(--texto);
+  font-weight: 400;
+  font-size: 0.85em;
+}
+
+/* ---------- Saludo y salir ---------- */
+.saludo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--borde);
+  padding-bottom: 0.5em;
+  margin-bottom: 1em;
+}
+
+/* ---------- Tarjeta de la cita ---------- */
+.cita {
+  border: 2px solid var(--borde);
+  border-radius: 18px;
+  margin-bottom: 1.2em;
+  overflow: hidden;
+}
+
+.cita--destacada {
+  border-color: var(--azul);
+  border-width: 3px;
+}
+
+.cita__cabecera {
+  background: var(--azul-claro);
+  padding: 0.7em 1em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cita__tipo {
+  font-weight: 700;
+  font-size: 1.1em;
+}
+
+.cita__cuerpo {
+  padding: 0.8em 1em 0.4em;
+}
+
+.cita__fecha {
+  font-size: 1.1em;
+  font-weight: 700;
+  margin: 0;
+}
+
+.cita__hora {
+  font-size: 2.2em;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--azul);
+  margin: 0.1em 0 0.2em;
+}
+
+.cita__detalle {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.cita__acciones {
+  padding: 0 1em 1em;
+}
+
+.estado {
+  display: inline-block;
+  padding: 0.1em 0.7em;
+  border-radius: 99px;
+  font-size: 0.85em;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 2px solid currentColor;
+}
+
+.estado--pendiente {
+  color: var(--texto-suave);
+  background: #ffffff;
+}
+
+.estado--confirmada {
+  color: var(--verde);
+  background: var(--verde-claro);
+}
+
+.estado--cancelada {
+  color: var(--rojo);
+  background: var(--rojo-claro);
+}
+
+/* ---------- Resultado ---------- */
+.resultado {
+  text-align: center;
+}
+
+.resultado svg {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 0.4em;
+}
+
+/* ---------- Pie de página ---------- */
+.pie {
+  background: var(--azul-claro);
+  padding: 18px 16px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.pie p {
+  margin: 0 0 4px;
+}
+
+.pie__aviso {
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+/* En pantallas muy angostas, la fecha se apila */
+@media (max-width: 380px) {
+  .fecha {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fecha > div:nth-child(2) {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
