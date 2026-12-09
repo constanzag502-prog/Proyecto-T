@@ -10,7 +10,69 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/estilos.css">
   <style>
-    body { padding-bottom: 90px; }
+    /* Oculta el botón flotante automático de Vapi */
+    #vapi-support-btn, .vapi-btn {
+      display: none !important;
+    }
+
+    /* Contenedor fijo debajo de Continuar y arriba del footer */
+    .vapi-bloque {
+      max-width: 720px;
+      margin: 0 auto 32px;
+      padding: 0 20px;
+    }
+
+    .vapi-tarjeta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      background: #ffffff;
+      border: 1px solid #d9e2ec;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(10, 74, 143, 0.12);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .vapi-tarjeta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(10, 74, 143, 0.18);
+    }
+
+    .vapi-tarjeta__icono {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 10px;
+      background: #0b4f8a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+
+    .vapi-tarjeta.en-llamada .vapi-tarjeta__icono {
+      background: #dc2626;
+    }
+
+    .vapi-tarjeta__titulo {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #102a43;
+      line-height: 1.25;
+    }
+
+    .vapi-tarjeta__subtitulo {
+      display: block;
+      font-size: 0.92rem;
+      color: #486581;
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
@@ -42,6 +104,21 @@
     <p>Cargando...</p>
   </main>
 
+  <!-- Botón de voz integrado debajo de Continuar y arriba del footer -->
+  <div class="vapi-bloque">
+    <button type="button" id="btn-voz-vapi" class="vapi-tarjeta">
+      <span class="vapi-tarjeta__icono" aria-hidden="true">
+        <svg id="icono-voz-vapi" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </span>
+      <span>
+        <span id="titulo-voz-vapi" class="vapi-tarjeta__titulo">¿Necesitas cancelar por voz?</span>
+        <span id="subtitulo-voz-vapi" class="vapi-tarjeta__subtitulo">Habla con el asistente</span>
+      </span>
+    </button>
+  </div>
+
   <footer class="pie">
     <p>¿Necesita ayuda? Acérquese a la ventanilla del SOME del hospital.</p>
     <p class="pie__aviso">Prototipo académico, Proyecto Calidad UCN. Todos los datos son ficticios.</p>
@@ -51,54 +128,61 @@
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
 
-<!-- Botón flotante de llamada Vapi -->
-<script>
-  var vapiInstance = null;
-  const assistant = "757f7b78-56cf-4676-a0ed-219fa1f091c2";
-  const apiKey = "2cf30db8-ca6a-4394-85fb-766deddf017f";
-  const esCelular = window.innerWidth < 600;
-  const buttonConfig = {
-    position: "bottom-right",
-    offset: esCelular ? "16px" : "24px",
-    width: "56px",
-    height: "56px",
-    idle: {
-      color: "#0b4f8a",
-      type: esCelular ? "round" : "pill",
-      title: "¿Necesitas cancelar por voz?",
-      subtitle: "Habla con el asistente",
-      icon: "https://unpkg.com/lucide-static@0.321.0/icons/phone.svg"
-    },
-    loading: {
-      color: "#0b4f8a",
-      type: esCelular ? "round" : "pill",
-      title: "Conectando...",
-      subtitle: "Espere un momento"
-    },
-    active: {
-      color: "#dc2626",
-      type: esCelular ? "round" : "pill",
-      title: "En llamada...",
-      subtitle: "Toca para colgar",
-      icon: "https://unpkg.com/lucide-static@0.321.0/icons/phone-off.svg"
-    }
-  };
+  <!-- Conexión del botón con Vapi -->
+  <script>
+    var vapiInstance = null;
+    var enLlamada = false;
+    const assistant = "757f7b78-56cf-4676-a0ed-219fa1f091c2";
+    const apiKey = "2cf30db8-ca6a-4394-85fb-766deddf017f";
 
-  (function (d, t) {
-    var g = document.createElement(t),
-        s = d.getElementsByTagName(t)[0];
-    g.src = "https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
-    g.defer = true;
-    g.async = true;
-    s.parentNode.insertBefore(g, s);
-    g.onload = function () {
-      vapiInstance = window.vapiSDK.run({
-        apiKey: apiKey,
-        assistant: assistant,
-        config: buttonConfig,
-      });
-    };
-  })(document, "script");
-</script>
+    const btnVoz = document.getElementById("btn-voz-vapi");
+    const tituloVoz = document.getElementById("titulo-voz-vapi");
+    const subtituloVoz = document.getElementById("subtitulo-voz-vapi");
+
+    function ponerEstadoReposo() {
+      enLlamada = false;
+      btnVoz.classList.remove("en-llamada");
+      tituloVoz.textContent = "¿Necesitas cancelar por voz?";
+      subtituloVoz.textContent = "Habla con el asistente";
+    }
+
+    (function (d, t) {
+      var g = document.createElement(t),
+          s = d.getElementsByTagName(t)[0];
+      g.src = "https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
+      g.defer = true;
+      g.async = true;
+      s.parentNode.insertBefore(g, s);
+      g.onload = function () {
+        vapiInstance = window.vapiSDK.run({
+          apiKey: apiKey,
+          assistant: assistant,
+          config: {}
+        });
+
+        vapiInstance.on("call-start", function () {
+          enLlamada = true;
+          btnVoz.classList.add("en-llamada");
+          tituloVoz.textContent = "En llamada...";
+          subtituloVoz.textContent = "Toca para colgar";
+        });
+
+        vapiInstance.on("call-end", ponerEstadoReposo);
+        vapiInstance.on("error", ponerEstadoReposo);
+      };
+    })(document, "script");
+
+    btnVoz.addEventListener("click", function () {
+      if (!vapiInstance) return;
+      if (enLlamada) {
+        vapiInstance.stop();
+        ponerEstadoReposo();
+      } else {
+        tituloVoz.textContent = "Conectando...";
+        subtituloVoz.textContent = "Espere un momento";
+        vapiInstance.start(assistant);
+      }
+    });
+  </script>
 </body>
 </html>
