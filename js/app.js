@@ -367,6 +367,11 @@ async function guardarAccion() {
   if (r.ok) {
     const c = estado.citas.find((x) => x.token === estado.accion.token);
     c.estado = r.estado;
+    fetch("/api/notificar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: estado.accion.token, accion: estado.accion.tipo })
+    }).catch(() => {});
     pantallaResultado(c);
   } else if (r.bloqueado) {
     pantallaBloqueado();

@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
+import { enviarNotificacionCorreo } from './notificar.js';
+
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_ANON_KEY,
@@ -56,7 +58,9 @@ export default async function handler(req, res) {
           resultado: `No se pudo cancelar la cita: ${data?.error || 'datos incorrectos'}.`
         });
       }
-
+      try {
+        await enviarNotificacionCorreo(token, 'cancelar');
+        } catch (e) { console.error('Error correo Vapi:', e); }
       return res.status(200).json({
         resultado: 'Listo. La cita fue cancelada correctamente y quedó registrada en el sistema.'
       });
