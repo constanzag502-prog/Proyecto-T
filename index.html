@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/estilos.css">
+  <style>
+    body { padding-bottom: 90px; }
+  </style>
 </head>
 <body>
 
@@ -53,27 +56,28 @@
   var vapiInstance = null;
   const assistant = "757f7b78-56cf-4676-a0ed-219fa1f091c2";
   const apiKey = "2cf30db8-ca6a-4394-85fb-766deddf017f";
+  const esCelular = window.innerWidth < 600;
   const buttonConfig = {
     position: "bottom-right",
-    offset: "24px",
-    width: "60px",
-    height: "60px",
+    offset: esCelular ? "16px" : "24px",
+    width: "56px",
+    height: "56px",
     idle: {
       color: "#0b4f8a",
-      type: "pill",
+      type: esCelular ? "round" : "pill",
       title: "¿Necesitas cancelar por voz?",
       subtitle: "Habla con el asistente",
       icon: "https://unpkg.com/lucide-static@0.321.0/icons/phone.svg"
     },
     loading: {
       color: "#0b4f8a",
-      type: "pill",
+      type: esCelular ? "round" : "pill",
       title: "Conectando...",
       subtitle: "Espere un momento"
     },
     active: {
       color: "#dc2626",
-      type: "pill",
+      type: esCelular ? "round" : "pill",
       title: "En llamada...",
       subtitle: "Toca para colgar",
       icon: "https://unpkg.com/lucide-static@0.321.0/icons/phone-off.svg"
