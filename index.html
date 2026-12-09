@@ -5,11 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Confirme o anule su hora · Traumatología Hospital San Pablo</title>
   <meta name="description" content="Prototipo académico para confirmar o anular horas del Policlínico de Traumatología sin ir al hospital.">
+  <link rel="icon" type="image/png" href="img/logo-hospital.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/estilos.css">
   <style>
+    /* Insignia integrada para el logo en el encabezado */
+    .marca__logo {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    .marca__logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
     /* Oculta el botón flotante automático de Vapi */
     #vapi-support-btn, .vapi-btn {
       display: none !important;
@@ -80,11 +103,8 @@
   <header class="encabezado">
     <div class="encabezado__contenido">
       <div class="marca">
-        <span class="marca__cruz" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24">
-            <rect x="9" y="2.5" width="6" height="19" rx="1.5" fill="#0a4a8f"/>
-            <rect x="2.5" y="9" width="19" height="6" rx="1.5" fill="#0a4a8f"/>
-          </svg>
+        <span class="marca__logo">
+          <img src="img/logo-hospital.png" alt="Logo Hospital San Pablo de Coquimbo">
         </span>
         <div>
           <p class="marca__nombre">Hospital San Pablo de Coquimbo</p>
@@ -109,80 +129,4 @@
     <button type="button" id="btn-voz-vapi" class="vapi-tarjeta">
       <span class="vapi-tarjeta__icono" aria-hidden="true">
         <svg id="icono-voz-vapi" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-        </svg>
-      </span>
-      <span>
-        <span id="titulo-voz-vapi" class="vapi-tarjeta__titulo">¿Necesitas cancelar por voz?</span>
-        <span id="subtitulo-voz-vapi" class="vapi-tarjeta__subtitulo">Habla con el asistente</span>
-      </span>
-    </button>
-  </div>
-
-  <footer class="pie">
-    <p>¿Necesita ayuda? Acérquese a la ventanilla del SOME del hospital.</p>
-    <p class="pie__aviso">Prototipo académico, Proyecto Calidad UCN. Todos los datos son ficticios.</p>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
-
-  <!-- Conexión del botón con Vapi -->
-  <script>
-    var vapiInstance = null;
-    var enLlamada = false;
-    const assistant = "757f7b78-56cf-4676-a0ed-219fa1f091c2";
-    const apiKey = "2cf30db8-ca6a-4394-85fb-766deddf017f";
-
-    const btnVoz = document.getElementById("btn-voz-vapi");
-    const tituloVoz = document.getElementById("titulo-voz-vapi");
-    const subtituloVoz = document.getElementById("subtitulo-voz-vapi");
-
-    function ponerEstadoReposo() {
-      enLlamada = false;
-      btnVoz.classList.remove("en-llamada");
-      tituloVoz.textContent = "¿Necesitas cancelar por voz?";
-      subtituloVoz.textContent = "Habla con el asistente";
-    }
-
-    (function (d, t) {
-      var g = document.createElement(t),
-          s = d.getElementsByTagName(t)[0];
-      g.src = "https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
-      g.defer = true;
-      g.async = true;
-      s.parentNode.insertBefore(g, s);
-      g.onload = function () {
-        vapiInstance = window.vapiSDK.run({
-          apiKey: apiKey,
-          assistant: assistant,
-          config: {}
-        });
-
-        vapiInstance.on("call-start", function () {
-          enLlamada = true;
-          btnVoz.classList.add("en-llamada");
-          tituloVoz.textContent = "En llamada...";
-          subtituloVoz.textContent = "Toca para colgar";
-        });
-
-        vapiInstance.on("call-end", ponerEstadoReposo);
-        vapiInstance.on("error", ponerEstadoReposo);
-      };
-    })(document, "script");
-
-    btnVoz.addEventListener("click", function () {
-      if (!vapiInstance) return;
-      if (enLlamada) {
-        vapiInstance.stop();
-        ponerEstadoReposo();
-      } else {
-        tituloVoz.textContent = "Conectando...";
-        subtituloVoz.textContent = "Espere un momento";
-        vapiInstance.start(assistant);
-      }
-    });
-  </script>
-</body>
-</html>
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6
