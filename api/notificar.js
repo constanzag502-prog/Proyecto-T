@@ -29,7 +29,20 @@ function correoComprobanteHtml(nombre, cita, esCancelada) {
   return `
   <div style="font-family:Arial,sans-serif;font-size:18px;color:#0d1826;max-width:560px">
     <div style="background:#0a3f7d;color:#ffffff;padding:16px 20px;border-radius:12px 12px 0 0">
-      <strong>Hospital San Pablo de Coquimbo</strong><br>Policlínico de Traumatología
+      <table role="presentation" style="border-collapse:collapse">
+        <tr>
+          <td style="padding-right:14px;vertical-align:middle">
+            <img src="https://portal-traumatologia.vercel.app/img/logo-hospital.png"
+                 alt="Hospital San Pablo"
+                 width="48" height="48"
+                 style="display:block;object-fit:contain">
+          </td>
+          <td style="vertical-align:middle;color:#ffffff;font-family:Arial,sans-serif">
+            <strong style="font-size:18px">Hospital San Pablo de Coquimbo</strong><br>
+            <span style="font-size:15px">Policlínico de Traumatología</span>
+          </td>
+        </tr>
+      </table>
     </div>
     <div style="border:2px solid #b9c7d8;border-top:0;padding:20px;border-radius:0 0 12px 12px">
       <p style="margin-top:0">
