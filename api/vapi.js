@@ -6,19 +6,18 @@ const supabase = createClient(
   { auth: { persistSession: false } }
 );
 
-// Limpia el RUT y devuelve formato 12345678-9
-function formatearRut(rut) {
-  const limpio = String(rut).replace(/[^0-9kK]/g, '').toUpperCase();
-  if (limpio.length < 2) return limpio;
-  return `${limpio.slice(0, -1)}-${limpio.slice(-1)}`;
-}
-
-// Convierte 12345678-9 a 12.345.678-9 (por si en Supabase está guardado con puntos)
-function formatearRutConPuntos(rutSinPuntos) {
-  const [cuerpo, dv] = rutSinPuntos.split('-');
-  if (!dv) return rutSinPuntos;
-  const conPuntos = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `${conPuntos}-${dv}`;
+// Normaliza fechas tipo "14/03/1948", "14-03-1948" o "1948-03-14" a "YYYY-MM-DD"
+function normalizarFecha(fecha) {
+  const texto = String(fecha || '').trim();
+  const matchIso = texto.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (matchIso) {
+    return `${matchIso[1]}-${matchIso[2].padStart(2, '0')}-${matchIso[3].padStart(2, '0')}`;
+  }
+  const matchLatam = texto.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (matchLatam) {
+    return `${matchLatam[3]}-${matchLatam[2].padStart(2, '0')}-${matchLatam[1].padStart(2, '0')}`;
+  }
+  return texto;
 }
 
 export default async function handler(req, res) {
@@ -27,70 +26,87 @@ export default async function handler(req, res) {
   }
 
   try {
-    const rutRecibido =
-      req.body?.rut ||
-      req.body?.message?.toolCalls?.[0]?.function?.arguments?.rut;
+    const args = req.body?.message?.toolCalls?.[0]?.function?.arguments || req.body || {};
+    const { rut, fecha_nacimiento, token } = args;
+    const fechaIso = normalizarFecha(fecha_nacimiento);
 
-    if (!rutRecibido) {
+    // --- ACCIÓN 2: CANCELAR UNA CITA ESPECÍFICA USANDO SU TOKEN ---
+    if (token) {
+      if (!fechaIso) {
+        return res.status(200).json({
+          resultado: 'Falta la fecha de nacimiento para confirmar la cancelación.'
+        });
+      }
+
+      const { data, error } = await supabase.rpc('actualizar_cita', {
+        p_token: token,
+        p_fecha_nac: fechaIso,
+        p_accion: 'cancelar'
+      });
+
+      if (error) throw error;
+
+      if (!data?.ok) {
+        if (data?.bloqueado) {
+          return res.status(200).json({
+            resultado: 'Demasiados intentos fallidos. Por seguridad, el acceso quedó bloqueado por 15 minutos.'
+          });
+        }
+        return res.status(200).json({
+          resultado: `No se pudo cancelar la cita: ${data?.error || 'datos incorrectos'}.`
+        });
+      }
+
       return res.status(200).json({
-        resultado: 'No recibí el RUT. Por favor pídale al paciente que lo repita.'
+        resultado: 'Listo. La cita fue cancelada correctamente y quedó registrada en el sistema.'
       });
     }
 
-    const rutSinPuntos = formatearRut(rutRecibido);
-    const rutConPuntos = formatearRutConPuntos(rutSinPuntos);
-
-    // 1. Buscar al paciente en la tabla 'pacientes'
-    const { data: paciente, error: errorPaciente } = await supabase
-      .from('pacientes')
-      .select('id, nombre')
-      .or(`rut.eq.${rutSinPuntos},rut.eq.${rutConPuntos}`)
-      .maybeSingle();
-
-    if (errorPaciente) throw errorPaciente;
-
-    if (!paciente) {
+    // --- ACCIÓN 1: VERIFICAR IDENTIDAD Y CONSULTAR CITAS ACTIVAS ---
+    if (!rut || !fechaIso) {
       return res.status(200).json({
-        resultado: `No se encontró ningún paciente registrado con el RUT ${rutSinPuntos}.`
+        resultado: 'Faltan datos. Pida al paciente su RUT y su fecha de nacimiento.'
       });
     }
 
-    // 2. Buscar su cita activa en la tabla 'citas' usando paciente_id
-    const { data: cita, error: errorBuscar } = await supabase
-      .from('citas')
-      .select('id, fecha, hora')
-      .eq('paciente_id', paciente.id)
-      .neq('estado', 'Cancelada')
-      .neq('estado', 'cancelada')
-      .order('fecha', { ascending: true })
-      .limit(1)
-      .maybeSingle();
+    const { data, error } = await supabase.rpc('verificar_paciente', {
+      p_rut: rut,
+      p_fecha_nac: fechaIso
+    });
 
-    if (errorBuscar) throw errorBuscar;
+    if (error) throw error;
 
-    if (!cita) {
+    if (!data?.ok) {
+      if (data?.bloqueado) {
+        return res.status(200).json({
+          resultado: 'Demasiados intentos fallidos. Por seguridad, el acceso quedó bloqueado por 15 minutos.'
+        });
+      }
       return res.status(200).json({
-        resultado: `El paciente ${paciente.nombre} no tiene citas activas para cancelar.`
+        resultado: `Los datos no coinciden con nuestros registros. Quedan ${data?.restantes ?? 'pocos'} intentos. Pida al paciente que verifique su RUT y fecha de nacimiento.`
       });
     }
 
-    // 3. Actualizar el estado de la cita a 'Cancelada'
-    const { error: errorUpdate } = await supabase
-      .from('citas')
-      .update({ estado: 'Cancelada' })
-      .eq('id', cita.id);
+    const citasActivas = (data.citas || []).filter((c) => c.estado !== 'Cancelada');
 
-    if (errorUpdate) throw errorUpdate;
+    if (citasActivas.length === 0) {
+      return res.status(200).json({
+        resultado: `Identidad verificada para ${data.nombre}, pero no tiene citas activas para cancelar.`
+      });
+    }
 
-    const hora = cita.hora ? cita.hora.slice(0, 5) : '';
+    const lista = citasActivas.map((c, i) =>
+      `${i + 1}) ${c.tipo_atencion} el ${c.fecha} a las ${c.hora} con ${c.medico} en ${c.box} (token: ${c.token})`
+    ).join(' | ');
+
     return res.status(200).json({
-      resultado: `Listo. La cita de ${paciente.nombre} para el ${cita.fecha} a las ${hora} horas fue cancelada correctamente.`
+      resultado: `Identidad verificada para ${data.nombre}. Tiene ${citasActivas.length} cita(s) activa(s): ${lista}. NUNCA lea el token en voz alta. Si tiene 1 cita, pídale confirmación para cancelarla. Si tiene 2 o más, léale las fechas, horas y tipo de atención y pregúntele cuál desea cancelar.`
     });
 
   } catch (err) {
     console.error('Error en /api/vapi:', err);
     return res.status(200).json({
-      resultado: 'Hubo un problema técnico al cancelar la cita. Pídale al paciente que intente más tarde.'
+      resultado: 'Hubo un problema técnico al procesar la solicitud. Pídale al paciente que intente más tarde.'
     });
   }
 }
