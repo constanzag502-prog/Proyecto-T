@@ -34,8 +34,8 @@ function correoComprobanteHtml(nombre, cita, esCancelada) {
           <td style="padding-right:14px;vertical-align:middle">
             <img src="https://portal-traumatologia.vercel.app/img/logo-hospital.png"
                  alt="Hospital San Pablo"
-                 width="48" height="48"
-                 style="display:block;object-fit:contain">
+                 width="44" height="44"
+                 style="display:block;background:#ffffff;border-radius:8px;padding:4px;object-fit:contain">
           </td>
           <td style="vertical-align:middle;color:#ffffff;font-family:Arial,sans-serif">
             <strong style="font-size:18px">Hospital San Pablo de Coquimbo</strong><br>
@@ -55,7 +55,7 @@ function correoComprobanteHtml(nombre, cita, esCancelada) {
       <p>Le enviamos el comprobante de su hora de <strong>${limpiar(cita.tipo_atencion)}</strong>:</p>
       <p style="font-size:22px;margin:0"><strong>${limpiar(fechaLarga(cita.fecha))}</strong></p>
       <p style="font-size:32px;color:#0a4a8f;margin:4px 0"><strong>${limpiar(cita.hora.slice(0, 5))} hrs</strong></p>
-      <p>${limpiar(cita.medico)} · ${limpiar(cita.box)}</p>
+      <p>${limpiar(cita.medico)} ·${limpiar(cita.box)}</p>
       <p>${mensaje}</p>
       <p style="font-size:14px;color:#3f4f63;margin-top:24px">Prototipo académico, Proyecto Calidad UCN. Datos ficticios.</p>
     </div>
@@ -93,8 +93,8 @@ export async function enviarNotificacionCorreo(token, accion) {
     : `Comprobante de confirmación: hora de traumatología (${fechaLarga(cita.fecha)})`;
 
   const texto = esCancelada
-    ? `Hola ${nombre}, su hora de ${cita.tipo_atencion} el ${fechaLarga(cita.fecha)} a las ${cita.hora.slice(0, 5)} hrs fue cancelada correctamente.`
-    : `Hola ${nombre}, su hora de ${cita.tipo_atencion} el ${fechaLarga(cita.fecha)} a las ${cita.hora.slice(0, 5)} hrs (${cita.medico}, ${cita.box}) quedó confirmada.`;
+    ? `Hola ${nombre}, su hora de${cita.tipo_atencion} el ${fechaLarga(cita.fecha)} a las${cita.hora.slice(0, 5)} hrs fue cancelada correctamente.`
+    : `Hola ${nombre}, su hora de${cita.tipo_atencion} el ${fechaLarga(cita.fecha)} a las${cita.hora.slice(0, 5)} hrs (${cita.medico},${cita.box}) quedó confirmada.`;
 
   await correo.sendMail({
     from: `"Traumatología Hospital San Pablo" <${process.env.GMAIL_USER}>`,

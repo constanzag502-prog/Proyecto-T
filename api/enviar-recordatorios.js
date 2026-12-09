@@ -45,8 +45,8 @@ function correoHtml(nombre, cita, link) {
           <td style="padding-right:14px;vertical-align:middle">
             <img src="https://portal-traumatologia.vercel.app/img/logo-hospital.png"
                  alt="Hospital San Pablo"
-                 width="48" height="48"
-                 style="display:block;object-fit:contain">
+                 width="44" height="44"
+                 style="display:block;background:#ffffff;border-radius:8px;padding:4px;object-fit:contain">
           </td>
           <td style="vertical-align:middle;color:#ffffff;font-family:Arial,sans-serif">
             <strong style="font-size:18px">Hospital San Pablo de Coquimbo</strong><br>
