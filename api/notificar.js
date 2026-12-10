@@ -18,13 +18,25 @@ function limpiar(texto) {
     .replace(/"/g, "&quot;");
 }
 
-function correoComprobanteHtml(nombre, cita, esCancelada) {
+function correoComprobanteHtml(nombre, cita, esCancelada, link) {
   const titulo = esCancelada ? "Su hora fue cancelada" : "Su hora quedó confirmada";
   const colorBadge = esCancelada ? "#b91c1c" : "#0b6b3a";
   const textoBadge = esCancelada ? "ANULADA" : "CONFIRMADA";
   const mensaje = esCancelada
     ? "Gracias por avisarnos. Su hora quedó liberada para otro paciente. Si más adelante necesita una nueva hora, puede solicitarla en el SOME."
     : "Recuerde llegar con anticipación y traer su cédula de identidad el día de su atención.";
+
+  const bloqueCancelar = esCancelada
+    ? ""
+    : `
+      <p style="margin-top:24px;margin-bottom:12px">Si surge algún imprevisto y no puede asistir, por favor libere su hora aquí:</p>
+      <p style="text-align:center;margin:20px 0">
+        <a href="${link}" style="background:#b91c1c;color:#ffffff;padding:14px 24px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:18px;display:inline-block">
+          Cancelar mi hora
+        </a>
+      </p>
+      <p style="font-size:14px;color:#3f4f63">Si el botón no funciona, copie este link en su navegador:<br>${link}</p>
+    `;
 
   return `
   <div style="font-family:Arial,sans-serif;font-size:18px;color:#0d1826;max-width:560px">
@@ -55,8 +67,9 @@ function correoComprobanteHtml(nombre, cita, esCancelada) {
       <p>Le enviamos el comprobante de su hora de <strong>${limpiar(cita.tipo_atencion)}</strong>:</p>
       <p style="font-size:22px;margin:0"><strong>${limpiar(fechaLarga(cita.fecha))}</strong></p>
       <p style="font-size:32px;color:#0a4a8f;margin:4px 0"><strong>${limpiar(cita.hora.slice(0, 5))} hrs</strong></p>
-      <p>${limpiar(cita.medico)} ·${limpiar(cita.box)}</p>
+      <p>${limpiar(cita.medico)} · ${limpiar(cita.box)}</p>
       <p>${mensaje}</p>
+      ${bloqueCancelar}
       <p style="font-size:14px;color:#3f4f63;margin-top:24px">Prototipo académico, Proyecto Calidad UCN. Datos ficticios.</p>
     </div>
   </div>`;
@@ -82,6 +95,8 @@ export async function enviarNotificacionCorreo(token, accion) {
   const paciente = cita.pacientes;
   const nombre = paciente.nombre.split(" ")[0];
   const esCancelada = accion === "cancelar" || cita.estado === "Cancelada";
+  const sitio = (process.env.SITE_URL || "https://portal-traumatologia.vercel.app").replace(/\/$/, "");
+  const link = `${sitio}/?t=${token}`;
 
   const correo = nodemailer.createTransport({
     service: "gmail",
@@ -93,15 +108,15 @@ export async function enviarNotificacionCorreo(token, accion) {
     : `Comprobante de confirmación: hora de traumatología (${fechaLarga(cita.fecha)})`;
 
   const texto = esCancelada
-    ? `Hola ${nombre}, su hora de${cita.tipo_atencion} el ${fechaLarga(cita.fecha)} a las${cita.hora.slice(0, 5)} hrs fue cancelada correctamente.`
-    : `Hola ${nombre}, su hora de${cita.tipo_atencion} el ${fechaLarga(cita.fecha)} a las${cita.hora.slice(0, 5)} hrs (${cita.medico},${cita.box}) quedó confirmada.`;
+    ? `Hola ${nombre}, su hora de ${cita.tipo_atencion} el ${fechaLarga(cita.fecha)} a las ${cita.hora.slice(0, 5)} hrs fue cancelada correctamente.`
+    : `Hola ${nombre}, su hora de ${cita.tipo_atencion} el ${fechaLarga(cita.fecha)} a las ${cita.hora.slice(0, 5)} hrs (${cita.medico}, ${cita.box}) quedó confirmada. Si no puede asistir, puede cancelarla aquí: ${link}`;
 
   await correo.sendMail({
     from: `"Traumatología Hospital San Pablo" <${process.env.GMAIL_USER}>`,
     to: paciente.correo,
     subject: asunto,
     text: texto,
-    html: correoComprobanteHtml(nombre, cita, esCancelada)
+    html: correoComprobanteHtml(nombre, cita, esCancelada, link)
   });
 }
 
